@@ -1,0 +1,492 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025) (preloaded format=pdflatex 2026.1.26)  3 DEC 2026 00:36
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**docs/result-discussion/navigation-communication-paper.tex
+(./docs/result-discussion/navigation-communication-paper.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(.tools/texlive-review/texmf-dist/tex/latex/IEEEtran/IEEEtran.cls
+Document Class: IEEEtran 2015/08/26 V1.8b by Michael Shell
+-- See the "IEEEtran_HOWTO" manual for usage information.
+-- http://www.michaelshell.org/tex/ieeetran/
+\@IEEEtrantmpdimenA=\dimen148
+\@IEEEtrantmpdimenB=\dimen149
+\@IEEEtrantmpdimenC=\dimen150
+\@IEEEtrantmpcountA=\count275
+\@IEEEtrantmpcountB=\count276
+\@IEEEtrantmpcountC=\count277
+\@IEEEtrantmptoksA=\toks17
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 503.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/psnfss/ot1ptm.fd
+File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
+)
+-- Using 8.5in x 11in (letter) paper.
+-- Using PDF output.
+\@IEEEnormalsizeunitybaselineskip=\dimen151
+-- This is a 10 point document.
+LaTeX Encoding Info:    Redeclaring text command \textunderscore (encoding ?) on input line 937.
+\CLASSINFOnormalsizebaselineskip=\dimen152
+\CLASSINFOnormalsizeunitybaselineskip=\dimen153
+\IEEEnormaljot=\dimen154
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+\IEEEquantizedlength=\dimen155
+\IEEEquantizedlengthdiff=\dimen156
+\IEEEquantizedtextheightdiff=\dimen157
+\IEEEilabelindentA=\dimen158
+\IEEEilabelindentB=\dimen159
+\IEEEilabelindent=\dimen160
+\IEEEelabelindent=\dimen161
+\IEEEdlabelindent=\dimen162
+\IEEElabelindent=\dimen163
+\IEEEiednormlabelsep=\dimen164
+\IEEEiedmathlabelsep=\dimen165
+\IEEEiedtopsep=\skip49
+\c@section=\count278
+\c@subsection=\count279
+\c@subsubsection=\count280
+\c@paragraph=\count281
+\c@IEEEsubequation=\count282
+\abovecaptionskip=\skip50
+\belowcaptionskip=\skip51
+\c@figure=\count283
+\c@table=\count284
+\@IEEEeqnnumcols=\count285
+\@IEEEeqncolcnt=\count286
+\@IEEEsubeqnnumrollback=\count287
+\@IEEEquantizeheightA=\dimen166
+\@IEEEquantizeheightB=\dimen167
+\@IEEEquantizeheightC=\dimen168
+\@IEEEquantizeprevdepth=\dimen169
+\@IEEEquantizemultiple=\count288
+\@IEEEquantizeboxA=\box53
+\@IEEEtmpitemindent=\dimen170
+\IEEEPARstartletwidth=\dimen171
+\c@IEEEbiography=\count289
+\@IEEEtranrubishbin=\box54
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/base/fontenc.sty
+Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
+LaTeX Font Info:    Trying to load font information for T1+ptm on input line 116.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/psnfss/t1ptm.fd
+File: t1ptm.fd 2001/06/04 font definitions for T1/ptm.
+)) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/base/inputenc.sty
+Package: inputenc 2024/02/08 v1.3d Input encoding file
+\inpenc@prehook=\toks18
+\inpenc@posthook=\toks19
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
+\@mathmargin=\skip52
+For additional information on amsmath, use the `?' option.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsmath/amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks20
+\ex@=\dimen172
+)) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen173
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsmath/amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count290
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count291
+\leftroot@=\count292
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count293
+\DOTSCASE@=\count294
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box55
+\strutbox@=\box56
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen174
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count295
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count296
+\dotsspace@=\muskip17
+\c@parentequation=\count297
+\dspbrk@lvl=\count298
+\tag@help=\toks21
+\row@=\count299
+\column@=\count300
+\maxfields@=\count301
+\andhelp@=\toks22
+\eqnshift@=\dimen175
+\alignsep@=\dimen176
+\tagshift@=\dimen177
+\tagwidth@=\dimen178
+\totwidth@=\dimen179
+\lineht@=\dimen180
+\@envbody=\toks23
+\multlinegap=\skip53
+\multlinetaggap=\skip54
+\mathdisplay@stack=\toks24
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsfonts/amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+)) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/booktabs/booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen181
+\lightrulewidth=\dimen182
+\cmidrulewidth=\dimen183
+\belowrulesep=\dimen184
+\belowbottomsep=\dimen185
+\aboverulesep=\dimen186
+\abovetopsep=\dimen187
+\cmidrulesep=\dimen188
+\cmidrulekern=\dimen189
+\defaultaddspace=\dimen190
+\@cmidla=\count302
+\@cmidlb=\count303
+\@aboverulesep=\dimen191
+\@belowrulesep=\dimen192
+\@thisruleclass=\count304
+\@lastruleclass=\count305
+\@thisrulewidth=\dimen193
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
+\KV@toks@=\toks25
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/graphics/trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/graphics-def/pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen194
+\Gin@req@width=\dimen195
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/tools/array.sty
+Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
+\col@sep=\dimen196
+\ar@mcellbox=\box57
+\extrarowheight=\dimen197
+\NC@list=\toks26
+\extratabsurround=\skip55
+\backup@length=\skip56
+\ar@cellbox=\box58
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/hyperref/hyperref.sty
+Package: hyperref 2025-07-12 v7.01o Hypertext links for LaTeX
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/iftex/iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+)) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/hycolor/hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/hyperref/nameref.sty
+Package: nameref 2025-06-21 v2.57 Cross-referencing by name of section
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/refcount/refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
+Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/kvoptions/kvoptions.sty
+Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
+))
+\c@section@level=\count306
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count307
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO)
+)
+\@linkdim=\dimen198
+\Hy@linkcounter=\count308
+\Hy@pagecounter=\count309
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/hyperref/pd1enc.def
+File: pd1enc.def 2025-07-12 v7.01o Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/intcalc/intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count310
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/hyperref/puenc.def
+File: puenc.def 2025-07-12 v7.01o Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Hyper figures OFF on input line 4195.
+Package hyperref Info: Link nesting OFF on input line 4200.
+Package hyperref Info: Hyper index ON on input line 4203.
+Package hyperref Info: Plain pages OFF on input line 4210.
+Package hyperref Info: Backreferencing OFF on input line 4215.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4462.
+\c@Hy@tempcnt=\count311
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/url/url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+LaTeX Info: Redefining \url on input line 4801.
+\XeTeXLinkMargin=\dimen199
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/bitset/bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO)
+))
+\Fld@menulength=\count312
+\Field@Width=\dimen256
+\Fld@charsize=\dimen257
+Package hyperref Info: Hyper figures OFF on input line 6078.
+Package hyperref Info: Link nesting OFF on input line 6083.
+Package hyperref Info: Hyper index ON on input line 6086.
+Package hyperref Info: backreferencing OFF on input line 6093.
+Package hyperref Info: Link coloring OFF on input line 6098.
+Package hyperref Info: Link coloring with OCG OFF on input line 6103.
+Package hyperref Info: PDF/A mode OFF on input line 6108.
+\Hy@abspage=\count313
+\c@Item=\count314
+\c@Hfootnote=\count315
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/hyperref/hpdftex.def
+File: hpdftex.def 2025-07-12 v7.01o Hyperref driver for pdfTeX
+\Fld@listcount=\count316
+\c@bookmark@seq@number=\count317
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 284.
+)
+\Hy@SectionHShift=\skip57
+) (c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count318
+) (output/pdf/navigation-communication-paper.aux)
+\openout1 = `navigation-communication-paper.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 15.
+LaTeX Font Info:    ... okay on input line 15.
+-- Lines per column: 56 (exact).
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
+))
+Package hyperref Info: Link coloring OFF on input line 15.
+(output/pdf/navigation-communication-paper.out) (output/pdf/navigation-communication-paper.out)
+\@outlinefile=\write3
+\openout3 = `navigation-communication-paper.out'.
+
+[1{c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/enc/dvips/base/8r.enc}
+
+
+]
+LaTeX Font Info:    Trying to load font information for U+msa on input line 44.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 44.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+Underfull \hbox (badness 10000) in paragraph at lines 44--45
+ \T1/ptm/m/it/10 1) En-vi-ron-ment, ob-ser-va-tions, and com-mu-ni-ca-tion: [][][]
+ []
+
+
+Underfull \hbox (badness 1527) in paragraph at lines 44--45
+\T1/ptm/m/n/10 in-volved three agents and three static land-marks in an
+ []
+
+
+Underfull \hbox (badness 1910) in paragraph at lines 44--45
+\T1/ptm/m/n/10 cen-ter dis-tances of 0.4 units, ap-plied sep-a-rately within
+ []
+
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 87.
+(c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/tex/latex/psnfss/t1pcr.fd
+File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
+) [2]
+Underfull \hbox (badness 2368) in paragraph at lines 106--107
+\T1/ptm/m/n/10 the adap-tive ac-tor ini-tial-ized its en-coder and re-cur-rent
+ []
+
+[3]
+Underfull \hbox (badness 2538) in paragraph at lines 140--141
+[]\T1/ptm/m/n/10 We com-pared suc-cess, cov-er-age, cu-mu-la-tive task re-
+ []
+
+
+Underfull \hbox (badness 3460) in paragraph at lines 140--141
+\T1/ptm/m/n/10 turn, collision-step and collision-episode rates, and at-
+ []
+
+
+Underfull \hbox (badness 1454) in paragraph at lines 154--155
+\T1/ptm/m/n/10 loss-trained adap-tive, full, and fixed-five-step poli-cies at
+ []
+
+[4]
+Underfull \hbox (badness 2600) in paragraph at lines 164--165
+\T1/ptm/m/n/10 land-marks. No larger-team re-train-ing, weight av-er-ag-ing,
+ []
+
+[5]
+Underfull \hbox (badness 10000) in paragraph at lines 233--234
+[]\T1/ptm/m/n/10 The base-line ex-per-i-ments es-tab-lish the navigation--
+ []
+
+
+Underfull \hbox (badness 3375) in paragraph at lines 233--234
+\T1/ptm/m/n/10 communication trade-off for in-de-pen-dently trained full-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 233--234
+\T1/ptm/m/n/10 communication, fixed-five-step, and no-communication
+ []
+
+
+Underfull \hbox (badness 1442) in paragraph at lines 233--234
+\T1/ptm/m/n/10 three agents and three static land-marks, with min-i-mum
+ []
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+[6] [7] [8] [9]
+Underfull \hbox (badness 10000) in paragraph at lines 359--360
+[]\T1/ptm/m/n/8 K. Lee and N. Ad-hikari, ``MARL-with-CommLoss-at-Scale,''
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 359--360
+\T1/ptm/m/n/8 project repos-i-tory, 2026. []$https : / / github . com / kaitlynlee11 /
+ []
+
+
+** Conference Paper **
+Before submitting the final camera ready copy, remember to:
+
+ 1. Manually equalize the lengths of two columns on the last page
+ of your paper;
+
+ 2. Ensure that any PostScript and/or PDF output post-processing
+ uses only Type 1 fonts and that every step in the generation
+ process uses the appropriate paper size.
+
+[10
+
+] (output/pdf/navigation-communication-paper.aux)
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+ ***********
+Package rerunfilecheck Info: File `navigation-communication-paper.out' has not changed.
+(rerunfilecheck)             Checksum: 51EE11B68AE61D87BFA2556CFA4DA0DB;7419.
+ ) 
+Here is how much of TeX's memory you used:
+ 10742 strings out of 469514
+ 175533 string characters out of 5467647
+ 590616 words of memory out of 5000000
+ 39200 multiletter control sequences out of 15000+600000
+ 743322 words of font info for 161 fonts, out of 8000000 for 9000
+ 14 hyphenation exceptions out of 8191
+ 75i,16n,79p,1497b,445s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/urw/times/utmb8a.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/urw/times/utmr8a.pfb><c:/Users/kaitl/Downloads/JHU/AI_for_Robotics/MARL-with-CommLoss-at-Scale/.tools/texlive-review/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on output/pdf/navigation-communication-paper.pdf (10 pages, 211865 bytes).
+PDF statistics:
+ 289 PDF objects out of 1000 (max. 8388607)
+ 244 compressed objects within 3 object streams
+ 57 named destinations out of 1000 (max. 500000)
+ 225 words of extra memory for PDF output out of 10000 (max. 10000000)
+

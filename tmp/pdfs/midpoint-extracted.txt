@@ -1,0 +1,376 @@
+=== PAGE 1 ===
+Adaptive Scheduling for Multi-Agent
+Reinforcement Learning Under Increasing Team
+Size and Communication Loss
+Kaitlyn Lee
+Robotics and Autonomous Systems
+Johns Hopkins University
+San Francisco, US
+klee308@jh.edu
+Abstract—This research project examines communication
+scheduling for cooperative multi-robot navigation using recurrent
+multi-agent proximal policy optimization (MAPPO). Indepen-
+dently trained no-communication, full-communication, and fixed-
+period baselines establish the feasibility of reducing packet traffic
+without substantially reducing navigation success. The central
+research objective is to implement an adaptive communication
+scheduler that achieves more than 90% full-coverage episode
+success while transmitting fewer than 20% of the packets
+attempted under full communication. Evaluation will distinguish
+channels with known communication success probabilities from
+channels whose success probabilities are unknown to the sched-
+uler. Preliminary results for three-agents guide the scheduler
+design, the reward function, and experimental priorities. After
+training the reinforcement learning policies under small scale
+teams, an additional goal is to increase the size of the teams
+and observe the effectiveness of the adaptive communication
+scheduler.
+Index Terms—MARL, communication loss, adaptive schedul-
+ing, MAPPO, cooperative navigation
+I. INTRODUCTION ANDRESEARCHOBJECTIVES
+Multi-agent reinforcement learning (MARL) offers a frame-
+work for learning cooperative behavior among autonomous
+robots. In cooperative navigation, agents distribute themselves
+across target locations while avoiding collisions and respond-
+ing to other agents. Communication can improve coordination,
+but consumes bandwidth and may be lost. Continuous all-to-all
+communication becomes costly as teams grow, while removing
+communication can deprive agents of important information.
+The central objective of this project is to develop and
+evaluate a learned communication scheduler that determines
+when agents should exchange state information. Success is
+defined by three measurable criteria: (1) greater than 90%
+of evaluated episodes must end with full landmark coverage;
+(2) the scheduler must attempt strictly fewer than 20% of the
+communication packets used by the full-communication base-
+line; and (3) performance and packet efficiency must be mea-
+sured under both known and unknown channel communication
+success probabilities. The third criterion evaluates robustness
+across reliability conditions rather than assuming perfect links.
+Collision rate, task return, coverage, and convergence remain
+supporting metrics.
+The current work uses the PettingZoo/MPE2 Simple
+Spread environment and recurrent MAPPO. Completed no-
+communication, full-communication, and fixed-five-step base-
+lines establish a reference for implementing the adaptive
+scheduler. The fixed-five-step policy achieves 91.5% success
+with 120 packets versus 600 for full communication; it meets
+the success target but only equals, rather than beats, the
+20% packet threshold. With this baseline, it suggests that
+the adaptive scheduler could aim for a tighter communica-
+tion allowance goal of 10% for the success rate of 90%
+coverage. Accordingly, the adaptive scheduler must learn to
+suppress additional transmissions without compromising cov-
+erage. Scaling to larger teams is a reach objective rather than
+a primary deliverable because training each baseline policy
+already requires substantial environment interaction.
+II. RELATEDWORK
+A. Learned communication in MARL
+Foerster et al. [1] demonstrated that communication can
+be incorporated into deep multi-agent learning. Their work
+motivates treating information exchange as part of the co-
+operative problem, but does not determine when bandwidth-
+limited agents should transmit. Kim et al. [2] investigated the
+scheduling of learned communication in MARL, directly mo-
+tivating communication decisions as trainable actions. Singh
+et al. [3] considered learning when to communicate at scale,
+highlighting the challenge of larger interacting populations.
+These studies motivate the adaptive gate but do not establish
+its performance for the present MAPPO implementation.
+B. Simulation, navigation, and research gap
+Terry et al. [4] introduced PettingZoo, whose multi-agent
+particle environments support reproducible cooperative nav-
+igation experiments. Zhao et al. [5] investigated risk-averse
+reinforcement learning for cooperative robot navigation. Zhu et
+al. [6] surveyed communication in multi-agent deep reinforce-
+ment learning. The present project focuses on the empirical
+tradeoff between coverage success and attempted packet count
+under uncertain channel reliability, with explicit quantitative
+success thresholds.
+
+=== PAGE 2 ===
+III. METHODS ANDSCHEDULERIMPLEMENTATION
+A. Navigation environment and observations
+The repository implements a PettingZoo/MPE2 Simple
+Spread adapter with three agents and three stationary land-
+marks. Each episode runs for 100 simultaneous steps. Success
+requires that all landmarks are covered at the final step within
+a 0.1 meter radius; collisions are penalized. Landmarks are
+visible within a sensing radius of 0.6 meters, and the hidden
+landmark coordinates are not given to the actors. In the main
+independently trained baseline study, the landmark centers are
+separated by at least 0.4 meters to prevent landmarks from
+being placed within collision distance of the other landmarks.
+This ensures full coverage is always possible without colli-
+sions. Agents have a radius of 0.15 meters so this is a 0.1
+meter gap minimum between all agents are full coverage and
+agent collisions are counted when the center-to-center distance
+between two agents is less than 0.3 meters. Each agent receives
+a 28-dimensional observation with a pooled communication
+inbox and recurrent observation history.
+B. Communication channel and MAPPO baselines
+Each directed message contains four 32-bit floating-point
+values encoding position and velocity (16 payload bytes).
+Full communication sends every step; fixed-five sends once
+every five steps; no communication suppresses all messages.
+With three agents and 100 steps, these schedules attempt 600,
+120, and zero directed packets per episode. The channel can
+independently drop directed packets and retains previously
+received information until cache expiration.
+The existing shared recurrent MAPPO actor uses a 64-
+unit encoder, a 64-unit gated recurrent unit, and five discrete
+movement logits. The centralized critic has two 64-unit hidden
+layers, receives physical state and pooled inbox information,
+and uses PopArt value normalization. PPO uses clipping 0.2,
+generalized advantage estimation withλ= 0.95, discount
+factorγ= 0.99, and gradient clipping 0.5. Privileged critic
+information is not available to decentralized actors in the
+simulation.
+For the baseline, the task return function uses navigation
+distance from each landmark to its nearest agent and collision
+costs to evaluate each policy:
+Return=−
+100∑︂
+t=1
+[︄
+1
+2
+3∑︂
+ℓ=1
+min
+i=1,2,3
+∥pi(t)−L ℓ∥2 + Ct3
+]︄
+(1)
+wherep i(t)is agenti’s position after stept,L ℓ is landmarkℓ’s
+position, andC t is the number of overlapping unordered agent
+pairs at that step (denoting collisions). Due to the nature of
+the preset communication schedules, communication cost was
+not factored into the return, but it will be used for the adaptive
+scheduler.
+C. Adaptive scheduler design informed by baselines
+The adaptive scheduler is being developed as a learned
+transmission gate associated with the recurrent policy. At each
+decision step, the gate will choose whether to attempt commu-
+nication using locally available observations and the recurrent
+state, rather than relying on a fixed interval. The channel’s
+existing packet-drop mechanism and packet counters provide
+the implementation basis for comparing learned schedules with
+the three completed baselines. The gate and navigation policy
+will be trained and evaluated under matched environmental
+conditions so that improvements are not attributed to unequal
+landmark layouts or evaluation seeds.
+The scheduler’s training objective will reward landmark
+coverage, with the largest positive reward reserved for si-
+multaneous full coverage, while strongly penalizing collisions,
+penalizing each attempted communication packet, and apply-
+ing a comparatively small penalty for additional timesteps. A
+proposed weighted reward is
+R=w cC+w f Ifull −w xNcollision −w pNpacket −w tT,(2)
+whereCmeasures partial coverage,I full indicates full cov-
+erage,N collision measures collision events,N packet counts
+attempted directed transmissions, andTcounts elapsed
+timesteps. Weights will be tuned so thatw f provides the
+greatest coverage reward, collision penalties are substan-
+tial, packet penalties encourage sparse communication, and
+timestep penalties are small. This is a proposed scheduler
+reward.The weights and the scheduler have not been
+validated yet.
+The fixed-five baseline supplies a meaningful initial target:
+it retains above-90% success while reducing packet traffic by
+80%. Adaptive scheduling must improve on its packet use
+(fewer than 120 attempted packets per 100-step, three-agent
+episode on average) while retaining greater than 90% success.
+A strict packet criterion is necessary because exactly 120 pack-
+ets corresponds to 20%, not less than 20%. Additional goals
+can be to achieve 90% success rate with a 10% communication
+budget.
+D. Known and unknown communication reliability
+Two channel-information settings will be evaluated. In the
+known-reliabilitysetting, the communication success proba-
+bility is supplied to the scheduler as an input or configuration
+variable, enabling it to condition decisions on the specified
+channel quality. In theunknown-reliabilitysetting, that prob-
+ability is withheld; scheduling decisions must rely on locally
+available observations and communication history. Evaluations
+will vary packet delivery probabilities and report success,
+coverage, collisions, attempted packets, and task return for
+each setting. The implementation must avoid exposing the
+hidden success probability through other actor inputs in the
+unknown-reliability condition.These experiments have not
+been performed yet and are waiting for the adaptive
+scheduler to be tested.
+E. Training protocol and evaluation
+Three independent baseline policies were trained from
+scratch for full, fixed-five, and no communication using seed
+42 and 8,960,000 environment steps per policy. The first
+
+=== PAGE 3 ===
+8,320,000 steps used a learning rate of 0.0005, five optimiza-
+tion epochs, 25-step sequences, and an entropy coefficient of
+0.002. A 640,000-step refinement used a learning rate 0.0003,
+three epochs, 100-step sequences, and an entropy coefficient
+of 0.001. Baseline rewards included coverage, a simultaneous-
+coverage bonus, and optimal-assignment distance shaping;
+a near-landmark curriculum ended after one million steps.
+Checkpoints were selected by validation success and coverage.
+Policy evaluation used 200 held-out paired environment seeds
+(400000–400199) per condition. Adaptive experiments will
+retain comparable evaluation conditions and separately report
+packet-attempt counts, since attempted transmissions measure
+scheduler bandwidth demand even when packets are lost.
+IV. RESULTS ANDDISCUSSION
+TABLE I
+INDEPENDENTMAPPOPOLICIES,SPACEDSIMPLESPREAD(200
+EPISODES EACH,NO PACKET LOSS)
+Schedule Success Coverage Return Packets Sent
+Full 90.5% 95.7%−29.41600
+Fixed every 5 91.5% 95.8%−27.50120
+None 81.5% 92.7%−32.390
+The independently trained fixed-five policy achieves 91.5%
+final-step success, compared with 90.5% for full communi-
+cation and 81.5% without communication. Its 120 attempted
+packets represent an 80% reduction relative to full communica-
+tion, and its task return is−27.50versus−29.41and−32.39.
+Collision step rates are 4.6%, 5.5%, and 5.5%, respectively.
+The 95% Wilson intervals for success are 86.8–94.6% (fixed-
+five), 85.6–93.8% (full), and 75.5–86.3% (none). With one
+training seed per schedule, the one-percentage-point advan-
+tage of fixed-five over full is not evidence of reproducible
+superiority.
+TABLE II
+PERFORMANCEUNDER25% PACKETLOSS
+Schedule Success Coverage Return Attempted/Delivered
+Full 90.5% 94.3%−30.16600 / 449.55
+Fixed every 5 91.5% 95.8%−28.45120 / 90.19
+None 81.5% 92.7%−32.390/0
+An evaluation with 25% independent directed-link packet
+loss applied to frozen policies retains aggregate success of
+90.5%, 91.5%, and 81.5% for full, fixed-five, and none. Nev-
+ertheless, 11 full-communication and 12 fixed-five episodes
+changed from success to failure, offset by equal numbers
+changing from failure to success. Task returns deteriorated
+to−30.16and−28.45for full and fixed-five. Unchanged
+aggregate success therefore does not establish immunity to
+communication loss.
+A. Adaptive Scheduler for Three Agents
+The weights of the adaptive scheduler were the following:
+TABLE III
+REWARD COMPONENTS AND CORRESPONDING WEIGHTS.
+Reward Component Weight
+Each covered landmark +1.0
+Simultaneous full coverage +10.0
+Each overlapping agent pair −5.0
+Each attempted directed packet −(0.05 +learned multiplier)
+Each step without full coverage −0.01
+Sum of nearest-agent-to-landmark
+distances, while not fully covered
+−0.5
+B. Policy Results at Scale
+C. Reproducibility and Baseline V alidation
+To evaluate the reproducibility of the preliminary results,
+the baseline experiments were repeated using the documented
+training configurations, evaluation procedures, and random
+seeds. The reproduction completed 2,400 evaluation episodes
+across the unconstrained navigation, spaced-landmark navi-
+gation, and 25% packet-loss experiments. Although the ex-
+perimental procedures were successfully reproduced, several
+performance differences were observed.
+In the spaced-landmark experiments without packet loss,
+full communication achieved a 92.0% success rate compared
+with the previously reported 90.5%. No communication im-
+proved from 81.5% to 87.5%, while fixed-five-step com-
+munication decreased from 91.5% to 85.5%. Consequently,
+the original observation that periodic communication slightly
+outperformed full communication was not reproduced. Nev-
+ertheless, fixed-five-step communication consistently reduced
+attempted packet transmissions by 80%, from 600 to 120
+packets per episode.
+TABLE IV
+HISTORICAL ANDREPRODUCEDSPACED-LANDMARKNAVIGATION
+RESULTS(200 EPISODES PERCONDITION)
+Schedule Original Reproduced 25% Loss Packets
+Full 90.5% 92.0% 90.5% 600
+Fixed-5 91.5% 85.5% 85.5% 120
+None 81.5% 87.5% 87.5% 0
+Under 25% packet loss, full communication achieved 90.5%
+success, decreasing from 92.0% in the reproduced loss-free
+evaluation. Fixed-five-step communication maintained an ag-
+gregate success rate of 85.5%, although 21 previously success-
+ful episodes failed and 21 previously unsuccessful episodes
+succeeded. This demonstrates that unchanged aggregate suc-
+cess does not necessarily indicate robustness to packet loss.
+Average task returns under packet loss were−29.17for full
+communication,−29.50for fixed-five-step communication,
+and−31.55for no communication.
+The unconstrained baseline also exhibited differences, with
+full-communication success decreasing from 76.5% to 69.5%.
+This discrepancy was partially associated with differences in
+checkpoint selection and early stopping, which resulted in a
+shorter training lineage than the historical baseline. Although
+the spaced-landmark experiments completed their prescribed
+training budgets, differences in performance remained.
+
+=== PAGE 4 ===
+These findings demonstrate that communication efficiency
+is reproducible under fixed scheduling, while navigation per-
+formance is sensitive to training outcomes and checkpoint
+selection. Because each communication policy was trained
+using only one random seed, the observed differences cannot
+establish statistically reliable performance rankings.
+The results motivate evaluating the adaptive communication
+scheduler across consistent training conditions, with particular
+emphasis on achieving greater than 90% full-coverage success
+while transmitting fewer than 20% of the packets required
+by full communication. Evaluation under both known and
+unknown communication success probabilities will further de-
+termine whether the learned scheduler can maintain navigation
+performance under uncertain communication reliability.
+V. CONCLUSION ANDCURRENTIMPLEMENTATION
+PRIORITIES
+Completed recurrent MAPPO baselines show that periodic
+communication can preserve approximately 91% final-step
+full-coverage success while using only one-fifth as many
+attempted packets as full communication in the tested three-
+agent environment. The current implementation priority is a
+learned transmission gate with coverage-dominant rewards,
+strong collision penalties, explicit packet penalties, and modest
+timestep penalties. The scheduler will be judged against two
+strict numerical goals: greater than 90% full-coverage success
+and fewer than 20% of full-communication packet attempts.
+Comparing known and unknown communication success prob-
+abilities is a core evaluation requirement. Additional training
+seeds will be important for assessing repeatability. Team-size
+scaling remains a reach goal, contingent on training time after
+the primary adaptive experiments.
+ACKNOWLEDGEMENTS
+The code in the Github repository used for training was
+created with the help of OpenAI Codex using GPT 6.1-
+Sol with Light reasoning. The Github repository and ini-
+tial findings are available at: https://github.com/kaitlynlee11/
+MARL-with-CommLoss-at-Scale
+All markdown files with summarized findings can be found
+in /docs and are labeled. Thank you Noah Adhikari for letting
+me use your Codex Pro account.
+REFERENCES
+[1] J. N. Foerster et al., “Learning to communicate with deep multi-agent
+reinforcement learning,” inAdvances in Neural Information Processing
+Systems, 2016, pp. 2137–2145.
+[2] D. Kim et al., “Learning to schedule communication in multi-agent
+reinforcement learning,” inInternational Conference on Learning Rep-
+resentations, 2019.
+[3] A. Singh et al., “Learning when to communicate at scale in multiagent co-
+operative and competitive tasks,” inInternational Conference on Learning
+Representations, 2019.
+[4] J. K. Terry et al., “PettingZoo: Gym for multi-agent reinforcement
+learning,” inAdvances in Neural Information Processing Systems, 2021.
+[5] Y . Zhao et al., “Adaptive risk-averse reinforcement learning for cooper-
+ative navigation of multiple robots,”Information Sciences, vol. 736, p.
+123105, Apr. 2026, doi: 10.1016/j.ins.2026.123105.
+[6] C. Zhu, M. Dastani, and S. Wang, “A survey of multi-agent deep
+reinforcement learning with communication,”Autonomous Agents and
+Multi-Agent Systems, vol. 38, art. 4, 2024, doi: 10.1007/s10458-023-
+09633-6.
+[7] K. Lee and N. Adhikari, ”MARL-with-CommLoss-AtScale,” Github,
+2026, [Online], Available: https://github.com/kaitlynlee11/MARL-with-
+CommLoss-at-Scale.

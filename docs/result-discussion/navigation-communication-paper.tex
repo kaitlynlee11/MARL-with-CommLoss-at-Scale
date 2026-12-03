@@ -1,0 +1,361 @@
+% Source: navigation-communication-methods-protocols.md; SHA256 13aabc218a336355bed13b537cc10f40a5d74dbca363e4d50f826c8d3afa3957
+% Source: navigation-communication-results-discussion.md; SHA256 1d9a5762f3098a130ed620faa4fb875d1abdc4d1cd8145f566d60b1f6079ceff
+% Self-contained review manuscript adapted from marl_research_paper_midpoint.pdf.
+% Compile twice with pdflatex. No external bibliography, images, or Markdown inputs required.
+% Formatting follows MARL_Midpoint_Paper.tex: IEEEtran conference class.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array}
+\usepackage{hyperref}
+\usepackage{url}
+\title{Adaptive Scheduling for Multi-Agent Reinforcement Learning Under Increasing Team Size and Communication Loss}
+\author{\IEEEauthorblockN{Kaitlyn Lee}\IEEEauthorblockA{Robotics and Autonomous Systems\\Johns Hopkins University\\San Francisco, US\\klee308@jh.edu}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Communication scheduling must balance navigation quality, bandwidth demand, and dependence on information exchange. We evaluate recurrent multi-agent proximal policy optimization in cooperative SimpleSpread navigation using 15 training seeds, independently trained fixed-schedule baselines, a warm-started adaptive transmit gate, a frozen-policy communication ablation, and a matched-budget warm-start no-communication control. Three-agent evaluations use 500 held-out scenarios per seed with 0.4-unit minimum agent-start and landmark spacing. Adaptive scheduling achieves 90.69\% final-coverage success with 0.2099 attempted directed packets per episode, compared with 600 for full communication and 120 for a five-step schedule. However, 14 of 15 adaptive policies are silent throughout this cohort; forcing all transmit gates off reduces success by only 0.093 percentage points. Matched-budget no-communication training reaches 89.20\% success, substantially narrowing the gap to the original no-communication baseline. Additional 200-scenario evaluations show stable adaptive success under 10--50\% packet loss but severe degradation in complete coverage when frozen three-agent actors transfer to larger teams. These findings establish effective low-traffic navigation in the tested three-agent setting while limiting causal claims about communication benefits and exposing unresolved scalability and collision-avoidance challenges.
+\end{abstract}
+\begin{IEEEkeywords}Multi-agent reinforcement learning, communication scheduling, MAPPO, cooperative navigation, packet loss.\end{IEEEkeywords}
+
+\section{Introduction and Research Objectives}
+Cooperative multi-robot navigation requires agents to distribute themselves across goals using partial observations while managing interactions with teammates. Communication can supply otherwise unavailable state information, but continuous all-to-all exchange incurs a directed-link cost that grows quadratically with team size. Packet loss further complicates the relationship between transmission effort and useful information. A learned scheduler should therefore be evaluated jointly for navigation performance, attempted traffic, and actual dependence on delivered messages.
+
+This study extends the midpoint investigation from preliminary single-seed baselines to a 15-seed experimental program. The primary operational target is final-step full-coverage success strictly above 90\% with fewer than 20\% of full-communication packet attempts. For three agents over 100 steps, the latter criterion is strictly fewer than 120 attempted directed packets per episode. Task return, partial coverage, and collision behavior are complementary outcomes: successful coverage does not imply collision-free navigation.
+
+We address three questions. First, can a learned transmit gate attain the navigation and traffic targets under matched environmental conditions? Second, does its performance depend on online communication, or can initialization and additional optimization explain much of the improvement over an independently trained no-communication policy? Third, how do selected policies respond to packet loss and transfer to larger, denser teams? Independently trained baselines, a transmit-off intervention, a matched-budget warm-start control, and frozen-policy robustness and transfer tests address these questions.
+
+Unlike the midpoint proposal, completed channel experiments do not compare policies explicitly conditioned on known versus unknown reliability. Loss rates are configured in the evaluator but absent from actor inputs. These are robustness tests of existing zero-loss-trained policies. Larger-team experiments likewise assess frozen three-agent actors rather than policies trained for each team size. These distinctions constrain interpretation of favorable point estimates.
+
+\section{Related Work}
+\subsection{Learned Communication and Scheduling}
+Foerster et al.~\cite{foerster} studied learning communication protocols jointly with cooperative behavior. SchedNet~\cite{kim} makes scheduling part of multi-agent learning under communication constraints, while IC3Net~\cite{singh} learns controlled communication in cooperative and competitive tasks. These studies motivate making transmission a policy action. Here, fixed position/velocity payloads permit a focus on transmission timing, packet accounting, and controlled tests of whether messages explain observed performance.
+
+\subsection{Cooperative Policy Optimization and Evaluation}
+MAPPO demonstrates the utility of PPO-based training for cooperative multi-agent tasks~\cite{mappo}. PettingZoo supplies a common multi-agent environment interface supporting reproducible implementation~\cite{pettingzoo}. Our contribution is an empirical evaluation of recurrent navigation and scheduler training within a PettingZoo-compatible MPE2 adapter. We distinguish training-seed variability from episode variability, preserve held-out scenario pairing, and separate evaluation rewards from shaping objectives. Communication ablation and matched-budget no-communication training qualify comparisons that otherwise conflate communication with initialization and optimization work.
+
+\section{Methods and Experimental Protocols}
+
+\subsection{Baseline policies across 15 training seeds}
+
+\subsubsection{Environment, observations, and communication}
+
+We studied cooperative navigation using the PettingZoo-compatible MPE2 SimpleSpread adapter. Baseline training involved three agents and three static landmarks in an initial-position square of [-1, 1]\(^{2}\). Agent starts and landmark positions were sampled with minimum pairwise Euclidean center distances of 0.4 units, applied separately within each entity set. No additional agent-to-landmark exclusion distance was imposed. The three-agent environment used whole-configuration rejection sampling. Spacing constraints applied at reset, including curriculum resets, rather than restricting subsequent motion. Episodes continued for 100 steps regardless of collisions or early landmark coverage.
+
+Agents observed their own position and velocity, up to three nearby agents and three nearby landmarks within a sensing radius of 0.6, and a pooled message inbox. Each visible-entity slot contained relative coordinates and a visibility indicator; unused slots were zero-padded. The observation comprised 28 values: four self-state values, nine peer-slot values, nine landmark-slot values, and six inbox values. Landmarks were covered when an agent was within 0.1 units. Success required all landmarks to be covered simultaneously at the final step. Collision steps contained at least one overlapping agent pair; in the three-agent adapter, overlap corresponded to center distance below 0.3 units. A successful episode could therefore contain collisions.
+
+Communication used the original all-to-all position/velocity protocol. A transmitting agent attempted one directed packet to every other agent, without a distance-based communication cutoff. Each payload contained four float32 values: sender position and velocity in two dimensions. Messages became available at the next observation, with a five-step time-to-live. The receiver pooled valid cached payloads into their mean, the fraction of senders represented, and normalized mean message age. These experiments did not use the exploratory landmark-location, coverage-status, or radius-limited communication extension.
+
+We compared three fixed transmit schedules: full communication at every step, no communication at any step, and periodic communication at steps satisfying t mod 5 = 0, with t starting at zero. For three agents, these schedules generated 600, 0, and 120 directed packet attempts per 100-step episode, respectively. Baseline training and the principal held-out evaluations used zero packet loss, so attempted and delivered packet counts were identical. Fixed schedules were imposed externally; they did not possess independently learned scheduling coefficients.
+
+\subsubsection{Policy architecture and optimization}
+
+Each schedule was trained independently from scratch for seeds 42--56 using a shared decentralized recurrent actor and a centralized team-value critic. The actor encoded the 28-value observation through a 64-unit linear layer with tanh activation, followed by a 64-unit GRU cell and a categorical head over five movement actions. Actor weights were shared among agents, while recurrent hidden states were agent-specific and reset between episodes. The critic used a 36-value centralized training state and two 64-unit tanh hidden layers. It was not used for decentralized evaluation.
+
+Optimization used a MAPPO-style clipped PPO objective, a squared normalized value loss, and entropy regularization. The discount factor was 0.99, GAE parameter 0.95, PPO clipping threshold 0.2, value-loss coefficient 0.5, and gradient-norm limit 0.5. Adam used epsilon \(10^{-5}\). PopArt target normalization preserved unnormalized value predictions. Sixty-four environments supplied 100-step rollouts, corresponding to 6,400 world transitions per update; a world transition advanced all three agents. Recurrent memory was reset at episode boundaries and replayed within training sequences. One CPU thread was used per training worker.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Baseline optimization settings. Step budgets are additional world steps in each phase.}
+\label{tab:1}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrr}
+\toprule
+Training setting & Initial phase & Refinement phase \\
+\midrule
+Additional world steps & 8,320,000 & 640,000 \\
+Learning rate & 0.0005 & 0.0003 \\
+PPO epochs per update & 5 & 3 \\
+Nominal minibatch size & 2,048 & 6,400 \\
+Recurrent sequence length & 25 & 100 \\
+Entropy coefficient & 0.002 & 0.001 \\
+Gradient clipping & Joint actor/critic norm & Separate actor and critic norms \\
+Full-coverage training bonus & 5 & 10 \\
+Assignment-potential coefficient & 5 & 5 \\
+\bottomrule\end{tabular}}
+\end{table*}
+
+Every baseline policy received 8,960,000 world steps, equivalent to 89,600 full-length training episodes. Refinement retained network and optimizer states from the initial phase, while simulator and random-number states were restarted according to the saved continuation protocol. During the first million initial-phase world steps, a near-landmark reset curriculum was annealed toward the ordinary environment distribution; refinement used ordinary resets.
+
+To distinguish evaluation scoring from optimization, let \(D_t\) be the sum of nearest-agent distances over landmarks, \(C_t\) the number of overlapping agent pairs, \(K_t\) the number of covered landmarks, and \(S_t\) the indicator of complete simultaneous coverage. All six studies retained the frozen evaluation reward
+
+\begin{equation}
+r^{\mathrm{task}}_t=-\tfrac12D_t-C_t/N,\qquad
+R^{\mathrm{task}}=\sum_{t=1}^{100}r^{\mathrm{task}}_t.
+\label{eq:task}\end{equation}
+
+This is \texttt{legacy-distance-v0}: its distance term remains active at full coverage. Baseline training additionally used
+
+\begin{equation}\begin{split}
+r^{\mathrm{base}}_t={}&r^{\mathrm{task}}_t+K_t+bS_t\\
+&+5[0.99\Phi(s_{t+1})-\Phi(s_t)].
+\end{split}\label{eq:base}\end{equation}
+
+where b was 5 initially and 10 during refinement, and \(\Phi\) was the negative minimum-distance one-to-one assignment cost between agents and landmarks. Baseline training did not impose an attempted-packet penalty. The numerical adaptive-penalty defaults present in baseline configuration files were inactive in this training branch. Reported task returns excluded all added shaping terms. Later coverage-gated scoring revisions do not replace the frozen evaluation reward used here.
+
+\subsubsection{Checkpoint selection and held-out evaluation}
+
+Validation used 100 batched worlds initialized with validation RNG seed 100000, evaluated at the first update, every 50 updates, and the phase endpoint. Baseline early stopping was disabled. Checkpoint selection ranked validation success first and coverage second, considering the best checkpoint from each phase. Consequently, a final evaluated baseline checkpoint could originate in the initial phase rather than the final training iteration.
+
+All 15 policy seeds were evaluated on the same 500 held-out scenario seeds, 400000--400499, producing 7,500 episodes per schedule and 22,500 baseline episodes. The first 200 scenarios were retained from the original evaluation; the additional 300 were evaluated using unchanged checkpoints and the frozen historical simulator. Held-out outcomes did not select checkpoints or extend training. Deterministic evaluation used categorical argmax actions with recurrent state reset per episode.
+
+\subsection{Adaptive scheduler across 15 training seeds}
+
+\subsubsection{Initialization and learned transmission}
+
+For each seed, the adaptive actor initialized its encoder and recurrent weights from that seed's selected full-communication baseline. The movement head was duplicated into ten joint movement/transmission actions. Duplicated movement logits received silent/transmit bias offsets of log(0.9) and log(0.1), respectively, preserving the initializer's movement marginal while assigning an initial stochastic transmission probability of 0.1. Deterministic inference initially favored silence. Movement and transmission then learned jointly; the navigation component was not frozen. A new centralized critic, optimizer, and value-normalization state were created.
+
+The adaptive training reward was
+
+\begin{equation}\begin{split}
+r^{\mathrm{adapt}}_t={}&K_t+10S_t-5C_t-(0.05+\lambda_k)A_t\\
+&-0.01(1-S_t)-0.5D_t(1-S_t).
+\end{split}\label{eq:adaptive}\end{equation}
+
+where \(A_t\) counted attempted directed packets and \(\lambda\)\(_k\) was a nonnegative dual multiplier held fixed during PPO update k's rollout. Attempted packets were charged irrespective of delivery. Unlike the evaluation reward, the adaptive distance penalty vanished at complete coverage. Adaptive training used neither assignment-potential shaping nor the baseline reset curriculum.
+
+After each PPO update, the multiplier followed projected dual ascent:
+
+\begin{align}
+\lambda_{k+1}&=\max\{0,\lambda_k+0.02(\rho_k-0.18)\},\\
+\rho_k&=\frac{\text{rollout attempted packets}}{6\times64\times100},\qquad\lambda_0=0.
+\label{eq:dual}\end{align}
+
+The stochastic training target was therefore 18\% of full traffic. The deterministic acceptance criterion was separate: final success strictly above 90\% and mean attempted traffic strictly below 20\% of full traffic, or 120 packets per episode. This was an episode-average criterion, not a hard per-episode packet limit.
+
+\subsubsection{Optimization, stopping, and final coefficients}
+
+Adaptive PPO retained the common architecture, discounting, GAE, clipping, and PopArt settings, with learning rate 0.0001, three epochs per update, minibatches of 2,048, recurrent sequences of length 25, entropy coefficient 0.002, and separate actor/critic gradient clipping. Training used 64 parallel worlds and 100-step rollouts. Validation used 200 batched worlds with RNG seed 100000 at the first update, every 25 updates, and the endpoint. A validation pass triggered an independent 200-episode confirmation in the original environment, scenario seeds 500000--500199. Training stopped after confirmation-qualified target attainment or at the 100-million-world-step ceiling. The protocol retained a validation-selected fallback if the ceiling was reached.
+
+The actual additional budgets across the 15 selected adaptive runs ranged from 10.72 to 17.44 million world steps, averaging 13.333 million. The full-communication initializer study required 8.96 million world steps per seed, reported separately from adaptive optimization. The adaptive-versus-original-baseline comparison was thus not compute-matched. Final evaluation used the same 500 held-out scenarios as the expanded baseline, with no checkpoint reselection; adaptive outcomes were reused in the ablation and warm-start comparisons rather than treated as independent replications.
+
+The fixed reward coefficients were identical across adaptive seeds: covered-landmark weight 1, complete-coverage weight 10, collision-pair penalty 5, base packet penalty 0.05, unfinished-step penalty 0.01, and gated-distance penalty 0.5. The \textbf{mean final stored dual multiplier was 0.136100}, with seed sample SD 0.185552 and range 0--0.460197. Thus, the mean stored combined packet coefficient, 0.05 + \(\lambda\), was \textbf{0.186100}. The saved multiplier was the value after the final dual update; the packet coefficient actually used during the final rollout averaged \textbf{0.185915}. Neither coefficient was applied as an additional inference-time decision rule: frozen transmit decisions came from the actor's categorical head.
+
+\subsection{Communication ablation of the trained adaptive policies}
+
+The ablation was an intervention on the 15 frozen adaptive actors, with no additional training. Each selected checkpoint was evaluated normally and with every transmit gate forcibly replaced by zero on exactly the same 500 held-out scenarios. The disabled condition retained the movement component of the original deterministic ten-action joint argmax. It did not renormalize movement probabilities, replace the actor with a separately trained no-communication model, or force the original sequence of movement actions. Recurrent state evolved normally from counterfactual observations, allowing later movements to differ after messages were removed.
+
+Each condition comprised 7,500 episodes. Normal adaptive outcomes were shared with the main adaptive evaluation, while the disabled condition supplied the paired counterfactual. The original 200 scenarios were preserved and the additional 300 used the same environment and checkpoint settings. Agent/landmark spacing, horizon, sensing, task-return scoring, and zero loss were unchanged. Scenario identifiers and reset-spacing diagnostics were paired, and every already-silent normal trajectory was required to reproduce exactly under forced silence.
+
+We compared success, coverage, cumulative task return, collision-step and collision-episode rates, and attempted/delivered packets. Differences were calculated as disabled minus normal within each seed before aggregation. Success-to-failure and failure-to-success counts were recorded at the episode level. The intervention changed neither learned weights nor reward coefficients, so its final actor weights were exactly those of the corresponding adaptive policy.
+
+\subsection{Warm-start no-communication control}
+
+We trained an additional no-communication control for each seed to match adaptive's initialization and completed optimization budget. Each control used the exact full-communication actor initializer used by adaptive. To reproduce the adaptive critic initialization, construction followed the same seeded ten-action model initialization before replacing only its actor with the initializer's five-action movement actor. Encoder, recurrent, and movement-head weights therefore matched the original navigation initializer, while the fresh critic matched adaptive's initial critic. Optimizer and PopArt states were fresh. Saved initialization checkpoints audited actor equality, movement-marginal preservation, critic equality, and an empty optimizer state.
+
+Transmission was zero throughout training and evaluation. The navigation reward matched adaptive's covered-landmark, full-coverage, collision, unfinished-step, and gated-distance terms. No packet cost was incurred because no packet was attempted, and the dual multiplier was inactive. No assignment-potential shaping or reset curriculum was added. Learning rate, PPO epochs, minibatch and sequence sizes, environment count, rollout length, entropy coefficient, clipping, discounting, GAE, and normalization matched adaptive. The five-action control and ten-action adaptive actor nevertheless had different action spaces; the control did not receive dummy transmission actions.
+
+For each seed, training matched the adaptive run's actual world-step budget and optimizer-step count, rather than its unused ceiling. Early stopping was disabled. The additional budgets totaled 200 million world steps across the controls, with a mean of 13.333 million per seed. Including the shared initializer-study work gave a mean accounted training budget of 22.293 million world steps per seed. Actual Adam counters and zero training transmissions were audited.
+
+The primary evaluated checkpoint was the final \texttt{last.pt} at the matched budget, corresponding to adaptive's final target update. Validation-best control checkpoints were retained diagnostically but did not select reported outcomes. The control was compared with the original from-scratch no-communication baseline and adaptive using the same 500 scenarios per seed; baseline and adaptive outcomes were reused. This provided 7,500 episodes per group, with paired seed-level differences defined as warm-start no communication minus each reference. The original no-communication baseline remained a lower-compute reference.
+
+\subsection{Frozen-policy comparison under communication loss}
+
+The communication-loss study evaluated the selected zero-loss-trained adaptive, full, and fixed-five-step policies at packet-loss probabilities of 0.10, 0.25, and 0.50. No weights, checkpoints, observations, or schedule periods were changed. Loss rates were configured and known to the evaluator, but actors received neither a loss-rate observation nor acknowledgments. This tested frozen-policy robustness, not training or adaptation by explicitly loss-aware policies.
+
+Each attempted directed packet underwent an independent Bernoulli delivery trial. Channel randomness was indexed by physical scenario, step, sender, and receiver. Draws were generated even for silent senders, allowing common random numbers across policies and loss rates without schedule-dependent changes in the random-number stream. Packet attempts, deliveries, drops, payload bytes, and realized loss were recorded. Failed delivery retained older cached information only until its ordinary time-to-live expired.
+
+This study retained \textbf{200 scenarios per seed}, 400000--400199, rather than the expanded 500-scenario cohort. Fifteen seeds, three loss-tested policies, three loss rates, and 200 scenarios yielded 27,000 simulated episodes. Agent and landmark reset spacing remained 0.4, episodes lasted 100 steps, and collisions did not terminate execution. The separately trained no-communication policy was included using its verified 200-scenario baseline outcomes. Because it sent no packets and received no loss-rate input, these outcomes were loss-invariant references reused at all rates, not additional simulated episodes.
+
+Policy comparisons used the shared success, coverage, return, collision, and packet metrics. Loss-induced changes were paired against each policy's original 200-scenario zero-loss outcomes, avoiding comparison with expanded 500-scenario means. Checkpoint/source hashes were verified, fixed-schedule deliveries were independently reconstructed from channel draws, and zero-loss trajectories without transmissions were checked for exact invariance under loss. Across-seed packet intervals for fixed schedules could be degenerate because channel draws were shared across model seeds; such intervals did not quantify uncertainty over fresh channel realizations.
+
+\subsection{Transfer to larger teams at zero communication loss}
+
+The larger-team study transferred the selected three-agent adaptive, full, fixed-five-step, and original no-communication actors to 5, 10, and 20 agents with equal numbers of landmarks. No larger-team retraining, weight averaging, padding of learned weights, or checkpoint reselection occurred. Shared actors retained their 28-value observations, three peer/landmark slots, and independent per-agent recurrent states. The three-agent centralized critic was not used during evaluation.
+
+The initial-position square, 0.4-unit within-set spacing constraints, static landmarks, sensing radius 0.6, coverage radius 0.1, zero loss, and 100-step horizon were retained. Whole-configuration rejection becomes inefficient at high density, so all three larger-team environments used sequential placement with rejection, bounded retries, whole-layout restarts, and final label permutation. This preserved bounds and minimum distances but changed the reset distribution relative to the three-agent baseline. All 600 layouts---200 for each team size---were precomputed, hashed, and checked across policies and model seeds. No scenario was discarded, replaced, or filtered. Matching scenario labels paired physical layouts within a team size, not across sizes.
+
+For every team size, each policy seed used \textbf{200 scenarios}, 400000--400199. Four policies, 15 seeds, three team sizes, and 200 scenarios produced 36,000 episodes. Full traffic was N(N-1) \(\times\) 100 directed attempts per episode: 2,000, 9,000, and 38,000 for N = 5, 10, and 20. Fixed-five-step communication used one fifth of those totals, original no communication used zero, and adaptive used its frozen learned gate without a hard packet cap. At zero loss, attempts and deliveries were required to match.
+
+Success required simultaneous final coverage of all N landmarks. In addition to coverage, success, task return, and traffic, evaluation recorded collision-step rate, collision-episode fraction, and overlapping-pair counts because any-collision step rates may saturate in dense teams. Task return retained the distance sum and collision-pair penalty divided by N; return per agent was saved as an additional diagnostic. Raw returns were not interpreted as equal-difficulty scores across team sizes. Because team size, density, task cardinality, and the reset distribution differ from the original setting, this protocol measures frozen-policy transfer rather than an isolated effect of agent count.
+
+Across all studies, training seeds were the independent units for aggregate means, sample SDs, and 95\% percentile bootstrap intervals, using 20,000 resamples. Paired comparisons resampled the 15 seed-level differences rather than independent policy aggregates. Episode-level success intervals used Wilson intervals. Within-seed episode variances used sample denominators 199 and 499 for 200 and 500 episodes, respectively; these were kept distinct from variance across the 15 seed-level means. Data expansion retained the original scenarios and checkpoints. Frozen source snapshots, scenario IDs, checkpoint hashes, episode records, and independent recomputation of summaries supported reproducibility. Descriptive bootstrap intervals were not treated as substitutes for independent scenario/channel replication or multiplicity-adjusted confirmatory tests.
+
+\subsection{Final evaluated actor weights and training coefficients}
+
+\subsubsection{Numerical averages of learned actor parameters}
+
+The scheduling conditions do not have a common small vector of learned feature weights. Full, fixed, and no communication use imposed gate rules, while the adaptive schedule is encoded jointly with movement in its neural actor. To report the requested averages, we extracted the \textbf{75 selected checkpoints actually used for evaluation}: 15 each for full, fixed-five-step, original no communication, adaptive, and warm-start no communication. Checkpoint hashes were checked against the evaluation manifests. Actor weights and biases were separated; critic parameters, optimizer state, and PopArt buffers were excluded.
+
+For a policy family, the signed-weight statistic below first averages all actor matrix-weight entries within a seed and then averages equally across the 15 seeds. The accompanying SD describes the 15 seed-level scalar means. The absolute-weight statistic averages the absolute values of the original weights before averaging seeds. Bias means are reported separately. Each five-action actor contains 26,688 matrix-weight entries and 453 biases; the adaptive actor contains 27,008 matrix-weight entries and 458 biases.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Descriptive actor-parameter statistics across 15 selected checkpoints per policy. Signed means exclude biases; SD is over seed-level means. No averaged actor was evaluated.}
+\label{tab:2}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+Policy & Actor parameters & Signed weight mean \(\pm\) seed SD & Mean absolute weight & Mean bias \\
+\midrule
+Full & 27,141 & 0.00007728 \(\pm\) 0.00289377 & 0.137805 & -0.065793 \\
+Fixed-5 & 27,141 & -0.00044771 \(\pm\) 0.00255624 & 0.136881 & -0.059548 \\
+None & 27,141 & 0.00015906 \(\pm\) 0.00307726 & 0.136606 & -0.064791 \\
+Adaptive & 27,466 & 0.00002600 \(\pm\) 0.00299763 & 0.142335 & -0.095212 \\
+Warm none & 27,141 & -0.00001071 \(\pm\) 0.00296099 & 0.140344 & -0.069919 \\
+\bottomrule\end{tabular}}
+\end{table*}
+
+These are descriptive parameter statistics, not estimates of feature importance or interchangeable policy coefficients. Independently trained recurrent networks need not align hidden-unit representations, so elementwise averaging does not establish a valid substitute for the evaluated actors. All behavioral results use the individual seed checkpoints, not an averaged network. For completeness, the full elementwise means of every named actor tensor are exported as a separate descriptive artifact; no performance is claimed for those means. Communication ablation reuses adaptive's identical weights, and loss/team-size tests reuse the same source actors, so these evaluation variants introduce no additional learned weight sets.
+
+\subsubsection{Effective optimization coefficients}
+
+The coefficients below specify training objectives rather than neural-network weights. Penalty entries are positive magnitudes subtracted from the reward. The baseline columns describe the refinement objective; all three baseline families used the same phase-dependent objective. Adaptive and warm-start coefficients were constant across their 15 runs except for adaptive's dual packet multiplier.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Training reward coefficients. Penalty entries are positive magnitudes; baseline phases use different full-coverage bonuses.}
+\label{tab:3}
+\resizebox{\textwidth}{!}{\begin{tabular}{>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}>{\raggedright\arraybackslash}p{.23\textwidth}}
+\toprule
+Training component & Full / fixed / original none & Adaptive & Warm-start none \\
+\midrule
+Covered-landmark bonus & 1 & 1 & 1 \\
+Complete-coverage bonus & 5 initially; 10 in refinement & 10 & 10 \\
+Collision-pair penalty & 1/3 & 5 & 5 \\
+Distance penalty & 0.5, active at full coverage & 0.5, zero at full coverage & 0.5, zero at full coverage \\
+Assignment-potential coefficient & 5 & 0 & 0 \\
+Unfinished-step penalty & 0 & 0.01 & 0.01 \\
+Active attempted-packet penalty & 0 & 0.05 + \(\lambda\) & No active term; \(A_t\) = 0 \\
+Final stored dual multiplier, mean across seeds & Inactive & 0.136100 & Inactive \\
+Final stored combined packet coefficient, mean & Inactive & 0.186100 & Inactive \\
+\bottomrule\end{tabular}}
+\end{table*}
+
+Because baseline selection could retain an initial-phase checkpoint, the complete-coverage bonus recorded in the selected checkpoint configurations averaged \textbf{8.6667 for full}, \textbf{8.3333 for fixed-five-step}, and \textbf{9.3333 for original no communication}. These values reflect a mixture of phase-specific metadata---5 or 10---not intermediate coefficients optimized during training. All baseline runs still completed both training phases, and all adaptive and warm-start selected checkpoints recorded complete-coverage weight 10. The warm-start control retained the nominal base packet coefficient 0.05 in the reward implementation, but its packet term was identically zero because transmission was disabled.
+
+Full-precision parameter statistics, coefficient metadata, and checkpoint hashes are archived with the source repository~\cite{code}.
+
+
+\section{Results and Discussion}
+
+\subsection{Baseline policies across 15 training seeds}
+
+The baseline experiments establish the navigation--communication trade-off for independently trained full-communication, fixed-five-step, and no-communication policies. All three conditions use training seeds 42--56 and the same 500 held-out scenarios per seed, yielding 7,500 evaluation episodes per policy. The environment contains three agents and three static landmarks, with minimum pairwise radial center spacing of 0.4 units separately for initial agent positions and landmark positions. This spacing is a reset constraint; agents can subsequently approach or collide. Episodes last 100 steps, local sensing has radius 0.6, and landmark coverage has radius 0.1. Success requires simultaneous coverage of all landmarks at the final step, while coverage measures the final fraction covered. Collisions are recorded without terminating an episode. These definitions distinguish successful task completion from collision-free navigation.
+
+Reported means weight the 15 training seeds equally. Unless otherwise stated, intervals are 95\% percentile bootstrap intervals over training seeds, using 20,000 resamples; evaluation episodes are not treated as independent training replicates. Task return accumulates the shared base reward, consisting of negative nearest-agent landmark distances and an overlapping-pair penalty, excluding communication costs and training bonuses. Higher, less negative return is preferable. The first four studies below use the expanded 500-episode held-out cohort; the communication-loss and larger-team studies retain their original 200-episode cohorts. Adaptive outcomes reused in the ablation and warm-start comparisons represent the same evaluation cohort, not independent replications. Only the retained experimental protocols are considered; exploratory variants are excluded.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Three-agent baseline performance: 500 held-out episodes per seed and 15 seeds per policy. Intervals are 95\% seed-bootstrap intervals.}
+\label{tab:4}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrr}
+\toprule
+Policy & Success [95\% CI] & Coverage & Return & Collision steps & Packets \\
+\midrule
+Full & 89.29\% [87.16\%, 91.19\%] & 95.05\% & -27.687 & 4.86\% & 600 \\
+Fixed-5 & 90.43\% [89.31\%, 91.39\%] & 95.61\% & -27.774 & 4.77\% & 120 \\
+None & 85.97\% [83.19\%, 88.72\%] & 93.16\% & -30.911 & 5.83\% & 0 \\
+\bottomrule\end{tabular}}
+\end{table*}
+
+Periodic communication reduces attempted traffic by 80\% relative to full communication while retaining a comparable success rate. Its success point estimate is 1.14 percentage points higher, although the overlapping marginal intervals and absence of a reported paired interval for this contrast do not establish superiority. Full communication has a slightly better task-return mean, showing that final success and cumulative navigation quality need not rank policies identically. The no-communication baseline has lower success and coverage, a more negative return, and more collision steps. However, these are separately trained policies: their differences cannot isolate the causal benefit of messages from differences in the learned navigation strategies.
+
+Between-seed success variability is also lowest for fixed communication: its sample SD is 2.14 percentage points, compared with 4.13 for full communication and 5.63 for no communication. Thus, within this training procedure and zero-loss environment, transmitting every fifth step provides a favorable empirical compromise between traffic, task completion, and reproducibility across training seeds.
+
+\subsection{Adaptive scheduler across 15 training seeds}
+
+The adaptive scheduler jointly learns movement and transmission after initializing its actor from the corresponding full-communication baseline. Its critic and optimizer are fresh. This procedure adds seed-specific optimization to the initializer's training work and uses a different shaping objective; comparison with the original baselines therefore does not control training compute or initialization. Additional adaptive training averages approximately 13.33 million world steps per seed, beyond the 8.96-million-step baseline training budget associated with the initializer study.
+
+On the 500-scenario cohort, adaptive success is \textbf{90.69\% [89.83\%, 91.51\%]}, final coverage is 95.70\%, and task return is -28.671. Mean attempted traffic is only \textbf{0.2099 packets per episode}, with a collision step rate of 5.06\% [4.83\%, 5.31\%]. The success point estimate exceeds the full and no-communication baselines by 1.40 and 4.72 percentage points, respectively, but exceeds fixed-five-step communication by only 0.27 percentage points. Traffic falls by approximately 99.97\% relative to full communication and 99.83\% relative to fixed communication. These reductions describe episode averages, not hard limits on individual trajectories.
+
+The aggregate point estimates satisfy the predefined targets of success strictly above 90\% and traffic strictly below 120 packets per episode. Ten of the 15 seeds satisfy both targets individually. Nevertheless, the success interval extends below 90\%, so target attainment should be stated as a point-estimate result rather than a confidence-qualified performance guarantee. Adaptive also has a slightly higher collision step rate and a more negative task return than the full and fixed baselines. Consequently, the principal observed advantage is high final completion with very low traffic, rather than uniform improvement across navigation metrics.
+
+The source of this efficiency is important: 14 of the 15 adaptive policies transmit no packets anywhere in their 500 held-out episodes. All observed transmissions come from seed 45. The resulting behavior is predominantly communication avoidance, motivating a direct intervention to determine how much the measured performance depends on the few messages that remain.
+
+\subsection{Communication ablation of the trained adaptive policies}
+
+The ablation evaluates the same adaptive checkpoints on exactly the same scenarios while forcibly setting every transmit gate to zero. Movement retains the original deterministic joint-action selection; the intervention does not substitute another policy or renormalize movement probabilities. Recurrent state continues to evolve from the observations available after messages are removed, allowing subsequent movement to change. This is an evaluation intervention on a frozen policy, not an additional training condition.
+
+Forced silence changes success from \textbf{90.693\% to 90.600\%}, a paired difference of \textbf{-0.093 percentage points [-0.280, 0.000]}. Final coverage decreases by 0.067 percentage points, collision step rate increases by 0.028 percentage points [0.000, 0.083], and task return decreases by 0.0845 [-0.2536, 0.0000]. The reported seed-bootstrap intervals include zero. These small aggregate changes indicate limited measured dependence on communication in this evaluated cohort; they do not establish equivalence or rule out meaningful effects under other conditions.
+
+Only 204 of the 7,500 normal adaptive episodes contain any transmissions, or 2.72\%. All already-silent normal trajectories reproduce exactly under the intervention. Across the paired episodes, removing communication converts 22 successes into failures and 15 failures into successes, giving seven fewer successes overall. The changes are concentrated in the single transmitting seed. Accordingly, these data offer little support for attributing the adaptive scheduler's aggregate navigation performance to frequent information exchange. They also provide only one training-seed instance of a policy that actually communicates on this cohort, limiting conclusions about communication-dependent policies more broadly.
+
+The ablation further illustrates why success alone is insufficient as a safety measure. Although normal adaptive success exceeds 90\%, 69.92\% of episodes contain at least one collision. A collision step rate near 5\% indicates relatively infrequent collision steps within episodes, not predominantly collision-free trajectories.
+
+\subsection{Warm-start no-communication control}
+
+The warm-start control tests whether transferred navigation behavior and additional optimization can improve performance without transmitting. For each seed, it uses the exact actor initializer employed by adaptive, a matching fresh critic initialization, a fresh optimizer, the same navigation-shaping terms, and the same completed world-step and optimizer-update budgets. Evaluation uses the final checkpoint at the matched budget. The control has five movement actions, whereas adaptive has ten joint movement/transmission actions; matching optimization budgets therefore does not make their action spaces or exploration behavior identical.
+
+Warm-start no communication reaches \textbf{89.20\% success [88.24\%, 90.09\%]}, compared with 85.97\% for the original no-communication baseline and 90.69\% for adaptive. The paired improvement over the original baseline is \textbf{3.227 percentage points [0.267, 6.293]}. Coverage increases from 93.16\% to 95.14\%, task return improves from -30.9112 to -28.2994, and collision step rate falls from 5.83\% to 4.81\%. Thus, a substantial improvement over the original no-communication policy is achievable without any messages. This control changes initialization, additional optimization, and training objective together, so it does not identify the individual contribution of each component.
+
+Relative to adaptive, warm-start no communication has 1.493 percentage points lower success, with a paired interval of [-2.893, -0.133]. However, it also has a lower collision step rate by 0.253 percentage points [-0.487, -0.036] and a better task return by 0.3717 [0.0193, 0.7359]. These nominal paired intervals exclude zero for the reported contrasts, but they do not imply that one policy dominates all objectives. Adaptive achieves greater final completion and coverage, while warm-start no communication achieves better cumulative return and fewer collision steps.
+
+Taken together with the ablation, this comparison changes the interpretation of the original adaptive-versus-none gap. Matching the warm start and optimization procedure closes much of that gap, while removing messages from the adaptive policy itself has little aggregate effect. The remaining success difference between adaptive and the separately trained warm-start control therefore cannot be attributed solely to the messages delivered during evaluation. Differences in action representation and learned optimization trajectories remain plausible contributors.
+
+\subsection{Frozen-policy comparison under communication loss}
+
+The loss experiments evaluate the existing zero-loss-trained policies at independently sampled per-packet loss rates of 10\%, 25\%, and 50\%, without retraining or checkpoint reselection. Each condition uses 200 matched scenarios per seed. Loss rates are configured in the evaluator, but the actors receive neither a loss-rate observation nor acknowledgments. The experiment therefore tests robustness to packet loss, rather than adaptation by explicitly loss-aware schedulers. Physical scenarios and scenario-indexed channel draws are paired across policies and loss conditions.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Success under packet loss on the original 200-scenario cohort. No-communication entries reuse verified loss-invariant reference outcomes.}
+\label{tab:5}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+Packet loss & Adaptive success & Full success & Fixed-five-step success & No-communication success \\
+\midrule
+10\% & 90.23\% & 88.57\% & 87.63\% & 85.13\% \\
+25\% & 90.30\% & 88.67\% & 85.80\% & 85.13\% \\
+50\% & 90.33\% & 88.33\% & 77.03\% & 85.13\% \\
+\bottomrule\end{tabular}}
+\end{table*}
+
+Adaptive success and coverage remain nearly unchanged across the tested rates, with approximately 0.23 attempted packets per episode. Successfully delivered packets decline from about 0.21 at 10\% loss to 0.12 at 50\% loss. This robustness is consistent with the near-silent behavior identified by the ablation, and should not be interpreted as evidence that the scheduler recognizes the loss rate and adjusts its communication strategy. Full communication also retains relatively stable success, while sending 600 packets per episode and delivering approximately 539.06, 449.55, and 300.02 at the three loss rates. It has the lowest collision step rate among the four policies in each loss condition, ranging from 4.73\% to 4.89\%.
+
+Fixed-five-step communication is more sensitive to loss. Between 10\% and 50\% loss, success falls by 10.60 percentage points, coverage decreases from 94.43\% to 90.10\%, task return deteriorates from -28.55 to -30.47, and collision step rate rises from 4.86\% to 5.45\%. At 50\% loss, its success interval is [72.27\%, 81.67\%], compared with [89.37\%, 91.27\%] for adaptive and [86.63\%, 89.93\%] for full communication. The results are consistent with greater vulnerability when an already sparse periodic message stream is further thinned by loss; the experiment does not isolate the underlying mechanism.
+
+The no-communication entries reuse the same verified 200-episode baseline measurements at each loss rate, rather than representing additional simulations. Their 85.13\% success exceeds fixed communication by 8.10 percentage points at 50\% loss, despite a higher collision step rate. These reference values differ from the expanded 500-episode baseline because they use the original cohort. Likewise, comparisons against zero loss must use the saved 200-episode zero-loss references, not the expanded means. Seed-bootstrap intervals quantify variation across trained policies conditional on the sampled scenarios and channels; they do not provide independent replication over channel realizations.
+
+\subsection{Transfer to larger teams at zero communication loss}
+
+The final study transfers the frozen three-agent policies to environments containing 5, 10, or 20 agents and the same number of landmarks. No larger-team retraining or checkpoint selection is performed. Shared decentralized actors retain their 28-value local observation, including at most three visible peers and landmarks; the original centralized critic is not used for inference. Each policy and training seed is evaluated on 200 matched scenarios per team size, totaling 36,000 episodes.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Frozen three-agent policy transfer to larger teams: 200 scenarios per seed and 15 seeds per policy. Collision rate is the fraction of steps with any collision.}
+\label{tab:6}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+Agents/landmarks & Policy & Success & Final coverage & Collision step rate \\
+\midrule
+5/5 & Adaptive & 73.93\% & 90.19\% & 15.83\% \\
+5/5 & Full & 70.53\% & 88.82\% & 16.79\% \\
+5/5 & Fixed five-step & 73.03\% & 89.65\% & 16.38\% \\
+5/5 & None & 67.80\% & 87.09\% & 16.90\% \\
+10/10 & Adaptive & 28.13\% & 76.52\% & 51.26\% \\
+10/10 & Full & 20.00\% & 70.11\% & 54.77\% \\
+10/10 & Fixed five-step & 23.03\% & 71.86\% & 54.33\% \\
+10/10 & None & 17.93\% & 67.68\% & 55.83\% \\
+20/20 & Adaptive & 0.80\% & 51.08\% & 92.78\% \\
+20/20 & Full & 0.30\% & 42.88\% & 95.10\% \\
+20/20 & Fixed five-step & 0.33\% & 44.18\% & 94.76\% \\
+20/20 & None & 0.13\% & 39.99\% & 95.96\% \\
+\bottomrule\end{tabular}}
+\end{table*}
+
+Adaptive has the strongest success, coverage, and collision-step point estimates at all three team sizes. Its success intervals are [72.07\%, 75.87\%] at five agents, [25.17\%, 31.27\%] at ten, and [0.33\%, 1.37\%] at twenty. Nevertheless, absolute performance deteriorates sharply with scale: even the best policy completes fewer than 1\% of twenty-agent episodes. At that size, adaptive covers approximately half the landmarks on average, whereas all policies experience at least one collision in every evaluated episode. The distinction between partial coverage and simultaneous all-landmark success becomes increasingly consequential as the number of required goals grows.
+
+Communication costs scale differently from task performance. Full communication requires 2,000, 9,000, and 38,000 directed packets per episode at the three team sizes, consistent with the N(N-1) all-to-all link count over 100 steps. Fixed communication uses one fifth of those totals. Adaptive attempts only 0.43, 0.57, and 0.04 packets per episode, respectively. Its stronger relative performance therefore does not demonstrate successful scaling through extensive message exchange, and its small absolute traffic does not compensate for the collapse in complete-task success.
+
+Cross-size interpretation also requires care. All larger-team environments preserve the 0.4-unit spacing constraints and the original [-1,1] square, but use sequential rejection sampling because whole-configuration rejection is impractical for dense twenty-agent layouts. This changes the reset distribution relative to the three-agent studies. Increasing team size also increases density and the number of landmarks that must be covered simultaneously, while the local observation capacity remains fixed. The study consequently measures transfer into larger, denser tasks under this sampler, not an isolated effect of agent count. Raw task returns also scale with the number of landmarks and should not be read as directly comparable scores across team sizes.
+
+Across these experiments, the strongest supported conclusion is that high three-agent completion can coexist with nearly zero communication after warm-started optimization. The ablation and matched-budget control substantially qualify any attribution of that performance to online information exchange. Packet-loss robustness is favorable for the selected adaptive policies but is largely consistent with low communication dependence, while larger-team transfer exposes substantial limitations in both complete coverage and collision behavior. The evidence supports effective low-traffic navigation in the evaluated three-agent setting, with unresolved challenges in demonstrating a communication-specific advantage and maintaining performance as team size and density increase.
+\section{Conclusion}
+Across 15 training seeds, a warm-started adaptive scheduler satisfies the aggregate point-estimate target of greater than 90\% final-coverage success with fewer than 20\% of full-communication packet attempts. Traffic is approximately 0.21 packets per episode. This demonstrates a low-traffic operating point in the evaluated three-agent environment, but the success interval extends below 90\% and does not establish a confidence-qualified guarantee.
+
+The controls substantially qualify the role of communication. Most adaptive policies are silent, disabling transmission has only a small aggregate effect, and matched-budget no-communication training improves markedly over the original baseline. Packet-loss stability is consistent with limited communication dependence rather than demonstrated loss-aware adaptation. Frozen-policy transfer preserves relative advantages but does not maintain high complete-coverage success or low collision rates at larger team sizes.
+
+Future work should distinguish the benefits of initialization, training objectives, and action representation; evaluate communication-dependent scenarios and independent channel realizations; and investigate larger-team training and representations with sufficient local information capacity. Explicit loss-rate conditioning remains a separate experiment. The evidence supports efficient low-traffic navigation under the reported conditions, while leaving communication-specific coordination benefits and scalable safe performance unresolved.
+
+\section*{Acknowledgments}
+The author acknowledges Noah Adhikari for access to computing tools. OpenAI Codex assisted with repository implementation and manuscript preparation. Experimental records and source materials are available in the project repository~\cite{code}.
+
+\begin{thebibliography}{9}
+\bibitem{foerster} J.~N. Foerster, Y.~M. Assael, N. de Freitas, and S. Whiteson, ``Learning to communicate with deep multi-agent reinforcement learning,'' in \emph{Advances in Neural Information Processing Systems}, 2016. \url{https://arxiv.org/abs/1605.06676}.
+\bibitem{kim} D. Kim, S. Moon, D. Hostallero, W.~J. Kang, T. Lee, K. Son, and Y. Yi, ``Learning to schedule communication in multi-agent reinforcement learning,'' in \emph{International Conference on Learning Representations}, 2019. \url{https://arxiv.org/abs/1902.01554}.
+\bibitem{singh} A. Singh, T. Jain, and S. Sukhbaatar, ``Learning when to communicate at scale in multiagent cooperative and competitive tasks,'' in \emph{International Conference on Learning Representations}, 2019. \url{https://arxiv.org/abs/1812.09755}.
+\bibitem{mappo} C. Yu, A. Velu, E. Vinitsky, J. Gao, Y. Wang, A. Bayen, and Y. Wu, ``The surprising effectiveness of PPO in cooperative multi-agent games,'' in \emph{Advances in Neural Information Processing Systems}, 2022. \url{https://arxiv.org/abs/2103.01955}.
+\bibitem{pettingzoo} J.~K. Terry et al., ``PettingZoo: Gym for multi-agent reinforcement learning,'' in \emph{Advances in Neural Information Processing Systems}, 2021. \url{https://arxiv.org/abs/2009.14471}.
+\bibitem{code} K. Lee and N. Adhikari, ``MARL-with-CommLoss-at-Scale,'' project repository, 2026. \url{https://github.com/kaitlynlee11/MARL-with-CommLoss-at-Scale}.
+\end{thebibliography}
+\end{document}

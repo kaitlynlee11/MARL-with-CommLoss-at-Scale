@@ -1,0 +1,18 @@
+{
+  "pages": 10,
+  "document_class": "IEEEtran",
+  "options": "conference",
+  "template_author_block_matched": true,
+  "sections": [
+    "Introduction and Research Objectives",
+    "Related Work",
+    "Methods and Experimental Protocols",
+    "Results and Discussion",
+    "Conclusion"
+  ],
+  "tables": 6,
+  "citations_resolved": true,
+  "overfull_boxes": 0,
+  "missing_characters": 0,
+  "template_sha256": "9828e892ac2d3391c23a9f940e520344adda804455032756dc1f12c58a41f925"
+}
